@@ -1,0 +1,19 @@
+@use "../../../components/breakpoints.scss" as breakpoints;
+
+/* The way back and the way out stay in reach down a long case study. The site
+   header is sticky on the same edge and 58px tall, so this parks just below it
+   with a lower z-index. No backdrop: the article is meant to run straight
+   under the buttons. */
+.nav {
+    position: sticky;
+    top: 58px;
+    z-index: 8;
+}
+
+@include breakpoints.s {
+    /* On phones the site nav rides along the bottom, leaving the top edge free;
+       the small offset keeps the pills off the screen edge itself */
+    .nav {
+        top: 8px;
+    }
+}

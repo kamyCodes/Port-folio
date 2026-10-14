@@ -83,21 +83,16 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             {avatars?.length > 0 && <AvatarGroup avatars={avatars} size="s" reverse />}
             {description?.trim() && (
               <Text
+                className={styles.description}
                 wrap="balance"
                 variant="body-default-s"
                 onBackground="neutral-weak"
-                style={{
-                  display: "-webkit-box",
-                  WebkitLineClamp: 3,
-                  WebkitBoxOrient: "vertical",
-                  overflow: "hidden",
-                }}
               >
                 {description}
               </Text>
             )}
           </Column>
-          <Flex gap="24" wrap paddingTop="8">
+          <Flex className={styles.links} gap="24" wrap paddingTop="8">
             {content?.trim() && (
               <SmartLink
                 suffixIcon="arrowRight"
@@ -128,6 +123,13 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           </Flex>
         </Column>
       )}
+      {/* On phones the blurb and the link row above are hidden (see the
+          stylesheet), so the whole card becomes the way into the project. */}
+      <a
+        className={styles.tapTarget}
+        href={href}
+        aria-label={`${title} — read the case study`}
+      />
     </Card>
   );
 };

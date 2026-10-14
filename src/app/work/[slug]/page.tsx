@@ -20,6 +20,7 @@ import { formatDate } from "@/utils/formatDate";
 import { ScrollToHash, CustomMDX } from "@/components";
 import { Metadata } from "next";
 import { Projects } from "@/components/work/Projects";
+import styles from "./page.module.scss";
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   const posts = getPosts(["src", "app", "work", "projects"]);
@@ -92,6 +93,33 @@ export default async function Project({
           image: `${baseURL}${person.avatar}`,
         }}
       />
+      {/* The way back, and the way out to the live thing: the case study is
+          where the card lands, so the project's own link belongs here. Sticky,
+          so neither is lost once the write-up gets long. */}
+      <Row
+        className={styles.nav}
+        fillWidth
+        horizontal="between"
+        vertical="center"
+        gap="16"
+        wrap
+      >
+        <Button href="/work" variant="secondary" size="s" prefixIcon="chevronLeft">
+          Back to all projects
+        </Button>
+        {post.metadata.link && (
+          <Button
+            href={post.metadata.link}
+            variant="secondary"
+            size="s"
+            suffixIcon="arrowUpRight"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Visit project
+          </Button>
+        )}
+      </Row>
       <Column maxWidth="s" gap="16" horizontal="center" align="center">
         <SmartLink href="/work">
           <Text variant="label-strong-m">Projects</Text>

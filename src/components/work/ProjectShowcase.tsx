@@ -39,6 +39,11 @@ const HOVER_GROW = [1.08, 1.06, 1.03];
 const HOVER_PULL = [1, 0.93, 0.88];
 const HOVER_TILT = [1, 0.45, 0.3];
 
+/** The hovered card also rises slightly. Growing alone would push its bottom
+ *  edge (and the shadow under it) towards the stage's clip edge; lifting keeps
+ *  the whole card, shadow included, inside the room it reserved. */
+const HOVER_LIFT = 10; // px
+
 export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ items }) => {
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -184,10 +189,10 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ items }) => {
             const step = clamped * STEP * (isHovered ? HOVER_PULL[tier] : 1);
             const tilt = clamped * -TILT * (isHovered ? HOVER_TILT[tier] : 1);
 
-            // Apps have nothing to visit, so the card is the way into the
-            // write-up; websites open live in a new tab.
-            const visits = entry.kind === "website" && Boolean(entry.link);
-            const href = visits ? (entry.link as string) : `/work/${entry.slug}`;
+            // The card always leads to the write-up, never off to the live
+            // site; the overlay carries that link instead, when there is one.
+            const href = `/work/${entry.slug}`;
+            const live = entry.kind === "website" && entry.link ? entry.link : undefined;
 
             return (
               <div
@@ -199,9 +204,12 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ items }) => {
                   transform: [
                     "translate(-50%, -50%)",
                     `translateX(${step}%)`,
+                    isHovered ? `translateY(${-HOVER_LIFT}px)` : "",
                     `rotateY(${tilt}deg)`,
                     `scale(${Math.max(0.5, 1 - distance * SHRINK) * grow})`,
-                  ].join(" "),
+                  ]
+                    .filter(Boolean)
+                    .join(" "),
                   zIndex: isHovered ? 120 : 100 - distance,
                   opacity: isVisible ? FADE[Math.min(distance, FADE.length - 1)] : 0,
                   pointerEvents: isVisible ? "auto" : "none",
@@ -223,13 +231,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ items }) => {
                   href={href}
                   tabIndex={isActive ? 0 : -1}
                   aria-current={isActive ? "true" : undefined}
-                  aria-label={
-                    visits
-                      ? `${entry.title}, project ${index + 1} of ${items.length} — visit the live site (opens in a new tab)`
-                      : `${entry.title}, project ${index + 1} of ${items.length} — read the case study`
-                  }
-                  target={visits ? "_blank" : undefined}
-                  rel={visits ? "noopener noreferrer" : undefined}
+                  aria-label={`${entry.title}, project ${index + 1} of ${items.length} — read the case study`}
                   draggable={false}
                   onDragStart={(event) => event.preventDefault()}
                   onClick={(event) => {
@@ -262,13 +264,15 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ items }) => {
                     </Text>
                   </span>
                   <span className={styles.actions}>
-                    {visits ? (
+                    {live ? (
                       <a
                         className={styles.action}
-                        href={`/work/${entry.slug}`}
+                        href={live}
                         tabIndex={isActive ? 0 : -1}
+                        target="_blank"
+                        rel="noopener noreferrer"
                       >
-                        Case study
+                        View project
                       </a>
                     ) : (
                       <span className={styles.hint}>Case study</span>

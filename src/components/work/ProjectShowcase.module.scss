@@ -50,11 +50,23 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(54%, calc(var(--stage-height, var(--stage-fallback-height)) * 16 / 9));
+  /* The stage clips at its own edges, so any part of a shadow that reaches the
+     bottom of the stage is sliced off — which reads as a hard, cut-off smudge
+     under the carousel. Rather than hoping the stage leaves enough slack, the
+     card reserves it: it is sized from a height budget with this much space
+     taken off, and every shadow below reaches inside the same number, so the
+     two can never drift apart. Default is the phone budget; the desktop rule
+     below buys a deeper one. */
+  --shadow-room: 9px;
+  width: min(
+    54%,
+    calc((var(--stage-height, var(--stage-fallback-height)) - var(--shadow-room) * 2) * 16 / 9)
+  );
   border-radius: var(--radius-l);
   overflow: hidden;
   background: var(--neutral-alpha-weak);
-  box-shadow: 0 20px 48px -22px rgb(0 0 0 / 0.7);
+  /* Reaches 6px below the card — inside the 9px of room. */
+  box-shadow: 0 8px 20px -12px rgb(0 0 0 / 0.65);
   transform-style: preserve-3d;
   backface-visibility: hidden;
   will-change: transform, opacity;
@@ -70,7 +82,26 @@
 }
 
 .cardActive {
-  box-shadow: 0 32px 70px -26px rgb(0 0 0 / 0.85);
+  /* Reaches 7px below the card — inside the 9px of room, and still inside it
+     when the hover lift scales the card up. */
+  box-shadow: 0 10px 26px -16px rgb(0 0 0 / 0.85);
+}
+
+/* A desktop stage is tall enough to carry real elevation, so the cards reserve
+   the room for it (page.module.scss grows the stage by the same amount) and the
+   centred card gets the deep, soft shadow back. Short windows stay on the
+   shallow budget above, where there is no space to spend. */
+@media (min-width: 769px) and (min-height: 821px) {
+  .card {
+    --shadow-room: 44px;
+    /* Reaches 23px below the card — inside the 44px of room. */
+    box-shadow: 0 14px 38px -10px rgb(0 0 0 / 0.45);
+  }
+
+  .cardActive {
+    /* Reaches 27px below the card, 33px when hover scales it up. */
+    box-shadow: 0 18px 46px -14px rgb(0 0 0 / 0.6);
+  }
 }
 
 .cardLink {
@@ -233,7 +264,12 @@
   }
 
   .card {
-    width: min(62%, calc(var(--stage-height, var(--stage-fallback-height)) * 16 / 9));
+    width: min(
+      62%,
+      calc(
+        (var(--stage-height, var(--stage-fallback-height)) - var(--shadow-room) * 2) * 16 / 9
+      )
+    );
   }
 }
 
@@ -243,19 +279,26 @@
   }
 
   .card {
-    width: min(86%, calc(var(--stage-height, var(--stage-fallback-height)) * 16 / 9));
+    width: min(
+      86%,
+      calc(
+        (var(--stage-height, var(--stage-fallback-height)) - var(--shadow-room) * 2) * 16 / 9
+      )
+    );
   }
 
+  /* A phone screen has no height to spare, so the write-up and the card's
+     links come off the face entirely: the card stays the tap target for the
+     project page, which carries the copy. */
   .overlay {
-    padding: 12px 14px;
+    display: none;
   }
 
-  .copy {
-    max-width: 70%;
-  }
-
-  .summary {
-    -webkit-line-clamp: 1;
+  /* With nothing written over the shot there is nothing to shade for, so the
+     centred card shows its screenshot at full strength while the neighbours
+     still recede behind it. */
+  .cardActive .scrim {
+    background: transparent;
   }
 }
 

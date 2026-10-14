@@ -1,3 +1,5 @@
+@use "breakpoints.scss" as breakpoints;
+
 .card {
     position: relative;
     transition: transform var(--transition-micro-medium),
@@ -15,6 +17,38 @@
     }
 }
 
+/* Desktop never uses the stretched link: the card's own links are right there. */
+.tapTarget {
+    display: none;
+}
+
 .image {
     transition: transform var(--transition-micro-medium);
+}
+
+/* Three lines of blurb, clipped. Kept in the stylesheet rather than inline so
+   the phone rule at the foot of this file can take the whole thing off the
+   card (an inline display would win). */
+.description {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* A phone screen has no height to spare. The blurb and the link row come off
+   the card, and the whole box — thumbnail, title and all — becomes the tap
+   target for the project page, which is where the live link lives. */
+@include breakpoints.s {
+    .description,
+    .links {
+        display: none;
+    }
+
+    .tapTarget {
+        display: block;
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+    }
 }
