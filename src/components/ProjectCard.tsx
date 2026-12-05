@@ -16,6 +16,7 @@ import styles from "./ProjectCard.module.scss";
 interface ProjectCardProps {
   href: string;
   priority?: boolean;
+  index?: number;
   images: string[];
   title: string;
   content: string;
@@ -28,6 +29,7 @@ interface ProjectCardProps {
 export const ProjectCard: React.FC<ProjectCardProps> = ({
   href,
   priority,
+  index,
   images = [],
   title,
   content,
@@ -41,36 +43,45 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   return (
     <Card
       fillWidth
-      fillHeight
-      direction="column"
+      direction="row"
+      s={{ direction: "column" }}
       border="neutral-alpha-weak"
       background="surface"
       radius="l"
       overflow="hidden"
       transition="micro-medium"
       className={styles.card}
+      style={
+        index !== undefined
+          ? ({ "--card-index": index } as React.CSSProperties)
+          : undefined
+      }
     >
-      {images.length > 1 ? (
-        <Carousel
-          priority={priority}
-          sizes="(max-width: 960px) 100vw, 480px"
-          items={images.map((image) => ({
-            slide: image,
-            alt: title,
-          }))}
-        />
-      ) : (
-        images.length === 1 && (
-          <Media
-            priority={priority}
-            className={styles.image}
-            sizes="(max-width: 960px) 100vw, 480px"
-            aspectRatio="16 / 9"
-            radius="none"
-            alt={`Thumbnail of ${title}`}
-            src={images[0]}
-          />
-        )
+      {images.length > 0 && (
+        <div className={styles.media}>
+          {images.length > 1 ? (
+            <Carousel
+              priority={priority}
+              aspectRatio="16 / 10"
+              className={styles.image}
+              sizes="(max-width: 768px) 100vw, 380px"
+              items={images.map((image) => ({
+                slide: image,
+                alt: title,
+              }))}
+            />
+          ) : (
+            <Media
+              priority={priority}
+              className={styles.image}
+              sizes="(max-width: 768px) 100vw, 380px"
+              aspectRatio="16 / 10"
+              radius="none"
+              alt={`Thumbnail of ${title}`}
+              src={images[0]}
+            />
+          )}
+        </div>
       )}
       {hasDetails && (
         <Column fillWidth padding="l" gap="m" vertical="between" flex={1}>
@@ -132,4 +143,4 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
       />
     </Card>
   );
-};
+};

@@ -1,5 +1,5 @@
 import { getPosts } from "@/utils/utils";
-import { Grid } from "@once-ui-system/core";
+import { Column } from "@once-ui-system/core";
 import { ProjectCard } from "@/components";
 
 interface ProjectsProps {
@@ -24,17 +24,16 @@ export function Projects({ range, exclude }: ProjectsProps) {
     : sortedProjects;
 
   return (
-    <Grid
-      columns="2"
-      s={{ columns: 1 }}
+    <Column
       fillWidth
-      gap="16"
+      gap="24"
       marginBottom="40"
       paddingX="l"
     >
       {displayedProjects.map((post, index) => (
         <ProjectCard
           priority={index < 2}
+          index={index}
           key={post.slug}
           href={`/work/${post.slug}`}
           images={post.metadata.images}
@@ -46,6 +45,6 @@ export function Projects({ range, exclude }: ProjectsProps) {
           source={post.metadata.source || ""}
         />
       ))}
-    </Grid>
+    </Column>
   );
 }
